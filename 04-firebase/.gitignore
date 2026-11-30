@@ -1,0 +1,11 @@
+node_modules/
+.firebase/
+.firebaserc.local
+*.log
+.env
+.env.*
+.secret.local
+# Never commit service account keys
+*service-account*.json
+*serviceAccount*.json
+emulator-data/

@@ -1,0 +1,26 @@
+{
+  "name": "04-firebase",
+  "version": "1.0.0",
+  "description": "Firebase learning lab: Firestore, Realtime Database, Auth, Storage, Functions, security rules (all local)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "firebase emulators:start",
+    "start:keep": "firebase emulators:start --import=./emulator-data --export-on-exit",
+    "lesson:firestore": "node lessons/01_firestore_basics.mjs",
+    "lesson:rules": "node --test --test-reporter=spec lessons/02_security_rules.test.mjs",
+    "lesson:realtime": "node lessons/03_realtime_and_offline.mjs",
+    "lesson:modeling": "node lessons/04_data_modeling.mjs",
+    "lesson:backend": "node lessons/05_auth_functions_storage.mjs",
+    "test:ci": "firebase emulators:exec --only firestore,database,storage \"npm run lesson:rules\""
+  },
+  "dependencies": {
+    "firebase": "^12.19.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase-tools": "^15.37.0"
+  }
+}

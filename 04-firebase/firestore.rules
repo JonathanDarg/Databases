@@ -1,0 +1,112 @@
+rules_version = '2';
+// Cloud Firestore security rules: the server-side gate on EVERY client read and write.
+//
+// Four ideas that explain most rules:
+//   1. Default deny. A path with no matching `allow` is closed.
+//   2. Rules are ORed. If ANY matching allow says yes, the request is allowed.
+//      You can't "deny" in one place what another rule permits.
+//   3. Rules are NOT filters. A query that COULD return a forbidden document fails as a
+//      whole (Postgres RLS would silently drop the row). The query itself must carry the limit.
+//   4. Rules don't cascade. Access to posts/{id} says nothing about posts/{id}/comments/{id}.
+//
+// The Admin SDK (servers, Cloud Functions) bypasses all of this, like Supabase's secret key.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- helpers ----------------------------------------------------------------------
+    function signedIn()      { return request.auth != null; }
+    function isUser(uid)     { return signedIn() && request.auth.uid == uid; }
+    // Custom claims live in the signed token and can only be set by the Admin SDK.
+    function isAdmin()       { return signedIn() && request.auth.token.get('admin', false) == true; }
+    // Which top-level fields does this update change?
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ---- users/{uid}: public profile, created by the onUserCreated Cloud Function ------
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow update: if isUser(uid)
+                    && changedOnly(['username'])
+                    && request.resource.data.username is string
+                    && request.resource.data.username.size() >= 3
+                    && request.resource.data.username.size() <= 30;
+      // no create/delete rule: clients can't do either
+
+      // Firestore reads whole documents, so private fields need their OWN document.
+      match /private/{docId} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    // ---- posts/{postId} ----------------------------------------------------------------
+    // Firestore is schemaless, so validation belongs here: this is your CHECK/NOT NULL.
+    function validNewPost() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['authorId', 'authorName', 'title', 'tags', 'isPublic', 'likeCount', 'createdAt'])
+          && d.keys().hasAll(['authorId', 'title', 'isPublic', 'likeCount', 'createdAt'])
+          && d.authorId == request.auth.uid            // can't post as someone else
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+          && d.isPublic is bool
+          && d.likeCount == 0                          // can't start with fake likes
+          && d.createdAt == request.time;              // must use serverTimestamp()
+    }
+
+    match /posts/{postId} {
+      allow read: if resource.data.isPublic == true
+                  || isUser(resource.data.authorId)
+                  || isAdmin();
+      allow create: if signedIn() && validNewPost();
+      allow update: if isUser(resource.data.authorId)
+                    && changedOnly(['title', 'tags', 'isPublic'])   // not authorId, likeCount, createdAt
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() > 0
+                    && request.resource.data.title.size() <= 200
+                    && request.resource.data.isPublic is bool;
+      allow delete: if isUser(resource.data.authorId) || isAdmin();
+
+      // Likes and comments inherit visibility from the parent post through get(), which
+      // costs one billed document read (cached within the request; 10 lookups max).
+      function postIsVisible() {
+        let post = get(/databases/$(database)/documents/posts/$(postId)).data;
+        return post.isPublic == true || isUser(post.authorId);
+      }
+
+      // One like per user is enforced by the document ID being the user's uid.
+      match /likes/{uid} {
+        allow read: if signedIn() && postIsVisible();
+        allow create: if isUser(uid) && postIsVisible()
+                      && request.resource.data.keys().hasOnly(['createdAt']);
+        allow delete: if isUser(uid);
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && postIsVisible();
+        allow create: if signedIn() && postIsVisible()
+                      && request.resource.data.keys().hasOnly(['authorId', 'text', 'createdAt'])
+                      && request.resource.data.authorId == request.auth.uid
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() <= 1000;
+        allow delete: if isUser(resource.data.authorId);
+      }
+    }
+
+    // ---- teams: role-based access via a members subcollection ----------------------------
+    match /teams/{teamId} {
+      function membership()  { return /databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid); }
+      function isMember()    { return signedIn() && exists(membership()); }
+      function isOwner()     { return isMember() && get(membership()).data.role == 'owner'; }
+
+      allow read: if isMember();
+      match /members/{uid} {
+        allow read: if isMember();
+        allow write: if isOwner();
+      }
+      match /docs/{docId} {
+        allow read, create, update: if isMember();
+        allow delete: if isOwner();
+      }
+    }
+  }
+}
