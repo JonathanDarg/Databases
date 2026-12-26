@@ -1,0 +1,22 @@
+# TimescaleDB lab.   Start: npm start    Stop: npm stop    Wipe data: docker compose down -v
+services:
+  timescaledb:
+    image: timescale/timescaledb:2.32.2-pg18
+    container_name: timescale-lab
+    environment:
+      POSTGRES_USER: learner
+      POSTGRES_PASSWORD: learner
+      POSTGRES_DB: metrics
+      TIMESCALEDB_TELEMETRY: "off"
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - tsdata:/var/lib/postgresql      # Postgres 18 images keep data in a versioned subfolder
+      - ./sql:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U learner -d metrics"]
+      interval: 2s
+      retries: 60
+
+volumes:
+  tsdata:

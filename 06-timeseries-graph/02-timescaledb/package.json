@@ -1,0 +1,17 @@
+{
+  "name": "timescaledb-lab",
+  "version": "1.0.0",
+  "description": "Time-series lab: hypertables, time_bucket, continuous aggregates, columnstore",
+  "private": true,
+  "scripts": {
+    "start": "docker compose up -d --wait",
+    "stop": "docker compose down",
+    "psql": "docker compose exec timescaledb psql -U learner -d metrics",
+    "run": "docker compose exec -T timescaledb psql -U learner -d metrics -q -X -f",
+    "lesson:hypertables": "npm run -s run -- /scripts/01_hypertables.sql",
+    "lesson:queries": "npm run -s run -- /scripts/02_time_queries.sql",
+    "lesson:aggregates": "npm run -s run -- /scripts/03_continuous_aggregates.sql",
+    "lesson:columnstore": "npm run -s run -- /scripts/04_columnstore_retention.sql",
+    "lesson:finance": "npm run -s run -- /scripts/05_financial_ticks.sql"
+  }
+}
