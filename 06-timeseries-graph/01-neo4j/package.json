@@ -1,0 +1,21 @@
+{
+  "name": "neo4j-lab",
+  "version": "1.0.0",
+  "description": "Graph database lab: Cypher, traversals, the driver, performance, graph vs SQL",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "docker compose up -d --wait",
+    "stop": "docker compose down",
+    "shell": "docker compose exec neo4j cypher-shell -u neo4j -p learner-password",
+    "run": "docker compose exec -T neo4j cypher-shell -u neo4j -p learner-password --format plain --fail-at-end -f",
+    "lesson:cypher": "npm run -s run -- /scripts/01_cypher_basics.cypher || exit 0",
+    "lesson:paths": "npm run -s run -- /scripts/02_traversals.cypher",
+    "lesson:driver": "node lessons/03_driver.mjs",
+    "lesson:performance": "node lessons/04_performance.mjs",
+    "lesson:graph-vs-sql": "node lessons/05_graph_vs_sql.mjs"
+  },
+  "dependencies": {
+    "neo4j-driver": "^6.3.2"
+  }
+}

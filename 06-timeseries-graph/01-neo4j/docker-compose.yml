@@ -1,0 +1,24 @@
+# Neo4j lab.   Start: npm start    Stop: npm stop    Wipe data: docker compose down -v
+services:
+  neo4j:
+    image: neo4j:2026.10-community
+    container_name: neo4j-lab
+    environment:
+      NEO4J_AUTH: neo4j/learner-password
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 256m
+    ports:
+      - "127.0.0.1:7474:7474"   # Browser UI
+      - "127.0.0.1:7687:7687"   # Bolt (drivers)
+    volumes:
+      - neo4jdata:/data
+      - ./cypher:/scripts:ro
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "learner-password", "RETURN 1"]
+      interval: 5s
+      timeout: 20s
+      retries: 30
+
+volumes:
+  neo4jdata:
