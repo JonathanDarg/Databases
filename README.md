@@ -19,6 +19,7 @@ Here is the roadmap of database technologies and platforms explored in this repo
 | **Key-Value & Caching** | Redis | High-throughput lookups, session management, caching patterns |
 | **Vector Search** | Chroma, Pinecone, pgvector | LLM memory, semantic search, embeddings |
 | **Graph & Time-Series** | Neo4j, TimescaleDB | Connected data structures, IoT metrics, financial tick data |
+| **Document Database** | MongoDB | BSON documents, flexible schemas, aggregation, replication, and sharding |
 
 ---
 
@@ -32,5 +33,6 @@ database/
 ├── 04-firebase/          # Firestore/Realtime DB structures and security rules
 ├── 05-nosql-vector/      # Document stores and vector embedding search pipelines
 ├── 06-timeseries-graph/  # Graph traversals and metric collection scripts
+├── 07-mongodb/           # MongoDB lessons, runnable Node.js examples, and local replica set
 ├── docker-compose.yml    # Local containerized database environments
 └── README.md
