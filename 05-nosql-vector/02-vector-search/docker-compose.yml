@@ -1,0 +1,43 @@
+# Vector search lab.   Start: npm start    Stop: npm stop    Wipe data: docker compose down -v
+# Ports are loopback only and avoid 5432/8000, which are often taken.
+services:
+  pgvector:
+    image: pgvector/pgvector:0.8.7-pg17
+    container_name: vector-pgvector
+    environment:
+      POSTGRES_USER: learner
+      POSTGRES_PASSWORD: learner
+      POSTGRES_DB: vectors
+    shm_size: 512mb              # parallel HNSW builds need shared memory
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgvector:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learner -d vectors"]
+      interval: 2s
+      retries: 30
+
+  chroma:
+    image: chromadb/chroma:1.5.9
+    container_name: vector-chroma
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - chroma:/data
+
+  embedder:
+    build: ./embedder
+    container_name: vector-embedder
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8090')"]
+      interval: 3s
+      retries: 30
+
+volumes:
+  pgvector:
+  chroma:

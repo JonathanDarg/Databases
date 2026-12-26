@@ -1,0 +1,16 @@
+[
+  { "q": "I want a refund", "relevant": ["a02"], "kind": "paraphrase" },
+  { "q": "a stranger logged in as me", "relevant": ["a10"], "kind": "paraphrase" },
+  { "q": "can I write on an airplane", "relevant": ["a14"], "kind": "paraphrase" },
+  { "q": "how do I undo a removal", "relevant": ["a15"], "kind": "paraphrase" },
+  { "q": "cheaper price for university", "relevant": ["a05"], "kind": "paraphrase" },
+  { "q": "turn speech into text", "relevant": ["a23"], "kind": "keywords" },
+  { "q": "phone dies too fast", "relevant": ["a20"], "kind": "paraphrase" },
+  { "q": "switch over from my old note taking software", "relevant": ["a28"], "kind": "paraphrase" },
+  { "q": "LP-4042", "relevant": ["a12"], "kind": "exact code" },
+  { "q": "LP-4043", "relevant": ["a13"], "kind": "exact code" },
+  { "q": "X-Larkpad-Signature", "relevant": ["a26"], "kind": "exact code" },
+  { "q": "ENEX", "relevant": ["a28"], "kind": "exact code" },
+  { "q": "let an outside contractor see one notebook", "relevant": ["a18"], "kind": "keywords" },
+  { "q": "too many requests", "relevant": ["a25"], "kind": "paraphrase" }
+]

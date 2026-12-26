@@ -1,0 +1,23 @@
+{
+  "name": "vector-search-lab",
+  "version": "1.0.0",
+  "description": "Vector search lab: embeddings, pgvector, Chroma, Pinecone, hybrid retrieval",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "docker compose up -d --build --wait",
+    "stop": "docker compose down",
+    "psql": "docker compose exec pgvector psql -U learner -d vectors",
+    "lesson:embeddings": "node lessons/01_embeddings.mjs",
+    "lesson:pgvector": "node lessons/02_pgvector.mjs",
+    "lesson:indexes": "node lessons/03_indexes_and_recall.mjs",
+    "lesson:chroma": "node lessons/04_chroma.mjs",
+    "lesson:pinecone": "node lessons/05_pinecone.mjs",
+    "lesson:rag": "node lessons/06_hybrid_and_rag.mjs"
+  },
+  "dependencies": {
+    "@pinecone-database/pinecone": "^9.2.0",
+    "chromadb": "^3.5.0",
+    "pg": "^8.23.1"
+  }
+}

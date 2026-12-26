@@ -1,0 +1,18 @@
+# Redis lab.   Start: npm start    Stop: npm stop    Wipe data: docker compose down -v
+services:
+  redis:
+    image: redis:8.12
+    container_name: redis-lab
+    # appendonly = log every write to disk (see lesson 6)
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports:
+      - "127.0.0.1:6380:6379"   # host 6380, loopback only: Redis has no password by default
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 15
+
+volumes:
+  redisdata:

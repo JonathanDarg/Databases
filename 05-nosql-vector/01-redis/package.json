@@ -1,0 +1,22 @@
+{
+  "name": "redis-lab",
+  "version": "1.0.0",
+  "description": "Redis learning lab: data types, caching, rate limits, locks, streams, persistence",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "docker compose up -d --wait",
+    "stop": "docker compose down",
+    "cli": "docker compose exec redis redis-cli",
+    "lesson:types": "node lessons/01_data_types.mjs",
+    "lesson:caching": "node lessons/02_caching_patterns.mjs",
+    "lesson:patterns": "node lessons/03_sessions_limits_locks.mjs",
+    "lesson:messaging": "node lessons/04_messaging.mjs",
+    "lesson:atomicity": "node lessons/05_atomicity_and_speed.mjs",
+    "lesson:persistence": "node lessons/06_persistence.mjs",
+    "lesson:search": "node lessons/07_search_and_vectors.mjs"
+  },
+  "dependencies": {
+    "redis": "^6.4.0"
+  }
+}
